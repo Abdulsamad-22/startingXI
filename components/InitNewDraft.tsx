@@ -25,6 +25,7 @@ export function InitNewDraft({
       teamName: "My Team",
       coachName: "",
       displayCoach: false,
+      captainId: null,
       crestFile: null,
       crestUrl: null,
       primaryColor: "#3CEFA1",

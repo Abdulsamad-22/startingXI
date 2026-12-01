@@ -69,6 +69,7 @@ export async function saveDraft(state: LineupState) {
         player_id: player.id,
         is_starting: player.is_starting,
         slot_index: player.slot_index,
+        is_captain: state.captainId === player.id,
       },
       { onConflict: "lineup_id,player_id" },
     );

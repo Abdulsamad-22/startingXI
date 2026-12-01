@@ -12,6 +12,7 @@ export type Assignment = {
   slot_index: number | null;
   is_starting: boolean;
   sub_order: number | null;
+  is_captain: boolean;
   player: LineupPlayer;
 };
 
@@ -23,7 +24,7 @@ export async function getLineupAssignments(
   const { data, error } = await supabase
     .from("lineup_players")
     .select(
-      "slot_index, is_starting, sub_order, player:players(id, name, jersey_number, photo_url, position_group)",
+      "slot_index, is_starting, sub_order, is_captain, player:players(id, name, jersey_number, photo_url, position_group)",
     )
     .eq("lineup_id", lineupId);
 
@@ -35,6 +36,7 @@ export async function getLineupAssignments(
     slot_index: row.slot_index,
     is_starting: row.is_starting,
     sub_order: row.sub_order,
+    is_captain: row.is_captain,
     player: Array.isArray(row.player) ? row.player[0] : row.player,
   })) as Assignment[];
 }

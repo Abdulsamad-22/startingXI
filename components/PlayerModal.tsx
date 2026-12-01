@@ -28,6 +28,8 @@ export function PlayerModal({
   const existingPlayer = useLineupStore((s) =>
     s.players.find((p) => p.is_starting && p.slot_index === slotIndex),
   );
+  const captainId = useLineupStore((s) => s.captainId);
+  const setCaptain = useLineupStore((s) => s.setCaptain);
   const players = useLineupStore((s) => s.players);
   const {
     jerseyColor,
@@ -39,6 +41,9 @@ export function PlayerModal({
   } = useLineupStore();
 
   const [isStarting, setIsStarting] = useState(true);
+  const [isCaptain, setIsCaptain] = useState(
+    !!existingPlayer && captainId === existingPlayer.id,
+  );
   const [name, setName] = useState(existingPlayer?.name ?? "");
   const [number, setNumber] = useState<number | "">(
     existingPlayer?.jersey_number ?? "",
@@ -72,6 +77,7 @@ export function PlayerModal({
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (number === "") return;
+    const playerId = existingPlayer?.id ?? crypto.randomUUID();
 
     if (isNumberTaken(players, number, existingPlayer?.id)) {
       setNumberError(`Number ${number} is already taken`);
@@ -79,7 +85,7 @@ export function PlayerModal({
     }
 
     addOrUpdatePlayer({
-      id: existingPlayer?.id,
+      id: playerId,
       name,
       jersey_number: number,
       position_group: slotLabel,
@@ -89,6 +95,9 @@ export function PlayerModal({
       is_starting: isStarting,
       slot_index: isStarting ? slotIndex : null,
     });
+
+    if (isCaptain) setCaptain(playerId);
+    else if (captainId === playerId) setCaptain(null);
 
     onOpenChange(false);
   }
@@ -235,6 +244,20 @@ export function PlayerModal({
                 Remove from Starting XI
               </button>
             )}
+
+            <label className="flex items-center justify-between bg-[#0A1A14] rounded-lg px-3 py-2 text-sm">
+              <span>Team captain</span>
+              <button
+                type="button"
+                aria-pressed={isCaptain}
+                onClick={() => setIsCaptain((c) => !c)}
+                className={`w-10 h-6 rounded-full relative transition-colors ${isCaptain ? "bg-[#3CEFA1]" : "bg-white/20"}`}
+              >
+                <span
+                  className={`absolute top-1 left-0 w-4 h-4 rounded-full bg-white transition-transform ${isCaptain ? "translate-x-5" : "translate-x-1"}`}
+                />
+              </button>
+            </label>
           </form>
         </Dialog.Content>
       </Dialog.Portal>

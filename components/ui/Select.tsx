@@ -10,6 +10,7 @@ export function Select({
   defaultValue,
   ariaLabel,
   required,
+  disabled,
   onChange,
 }: {
   name: string;
@@ -17,6 +18,7 @@ export function Select({
   defaultValue?: string;
   ariaLabel?: string;
   required?: boolean;
+  disabled?: boolean;
   onChange?: (value: string) => void;
 }) {
   return (
@@ -27,6 +29,7 @@ export function Select({
       aria-label={ariaLabel ?? name}
       defaultValue={defaultValue}
       onChange={(e) => onChange?.(e.target.value)}
+      disabled={disabled}
       className={styles.select}
     >
       {options.map((opt) => {

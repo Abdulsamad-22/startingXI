@@ -26,6 +26,7 @@ export type LineupState = {
   slots: { slot_index: number; x: number; y: number; label: string }[];
   markerStyle: "shield" | "jersey" | "circle";
   players: DraftPlayer[];
+  captainId: string | null;
   formationName: string;
   pitchStyle: "flat" | "tilted";
   templateId:
@@ -65,6 +66,7 @@ export type LineupState = {
   addOrUpdatePlayer: (
     player: Omit<DraftPlayer, "id"> & { id?: string },
   ) => void;
+  setCaptain: (id: string | null) => void;
   removePlayer: (id: string) => void;
   movePlayer: (
     playerId: string,
@@ -106,6 +108,7 @@ export type LineupState = {
     rawAssignments: {
       slot_index: number | null;
       is_starting: boolean;
+      is_captain: boolean;
       player: {
         id: string;
         name: string;
@@ -123,6 +126,7 @@ export const useLineupStore = create<LineupState>((set, get) => ({
   teamName: "",
   coachName: "",
   displayCoach: false,
+  captainId: null,
   crestFile: null,
   crestUrl: null,
   primaryColor: "#3CEFA1",
@@ -157,6 +161,7 @@ export const useLineupStore = create<LineupState>((set, get) => ({
     set((state) => ({
       unlockedFeatures: { ...state.unlockedFeatures, [feature]: unlocked },
     })),
+  setCaptain: (id) => set({ captainId: id }),
 
   addOrUpdatePlayer: (player) =>
     set((state) => {
@@ -202,7 +207,10 @@ export const useLineupStore = create<LineupState>((set, get) => ({
     }),
 
   removePlayer: (id) =>
-    set((state) => ({ players: state.players.filter((p) => p.id !== id) })),
+    set((state) => ({
+      players: state.players.filter((p) => p.id !== id),
+      captainId: state.captainId === id ? null : state.captainId,
+    })),
 
   movePlayer: (playerId, toSlot, isStarting) =>
     set((state) => ({
@@ -286,6 +294,7 @@ export const useLineupStore = create<LineupState>((set, get) => ({
     rawAssignments: {
       slot_index: number | null;
       is_starting: boolean;
+      is_captain: boolean;
       player: {
         id: string;
         name: string;
@@ -301,6 +310,8 @@ export const useLineupStore = create<LineupState>((set, get) => ({
       teamName: data.teamName,
       coachName: data.coachName,
       displayCoach: data.displayCoach,
+      captainId:
+        data.rawAssignments.find((a) => a.is_captain)?.player.id ?? null,
       crestUrl: data.crestUrl,
       crestFile: null,
       primaryColor: data.primaryColor,

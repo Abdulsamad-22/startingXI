@@ -2,10 +2,19 @@
 
 import { useLineupStore } from "@/lib/store/lineupStore";
 import { useState } from "react";
+import { Select } from "./ui/Select";
 
 export function TeamDetailsForm() {
-  const { teamName, coachName, displayCoach, crestUrl, setTeamDetails } =
-    useLineupStore();
+  const {
+    teamName,
+    coachName,
+    displayCoach,
+    crestUrl,
+    setTeamDetails,
+    captainId,
+    setCaptain,
+    players,
+  } = useLineupStore();
   const [localPreview, setLocalPreview] = useState<string | null>(null);
 
   function handleCrestChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -49,6 +58,30 @@ export function TeamDetailsForm() {
           />
         </button>
       </label>
+
+      <div className="flex flex-col gap-1">
+        <label className="text-xs text-white/60">Team captain</label>
+        <Select
+          name="captain"
+          ariaLabel="Select team captain"
+          defaultValue={captainId ?? ""}
+          disabled={players.length === 0}
+          required={false}
+          onChange={(value) => setCaptain(value || null)}
+          options={[
+            {
+              value: "",
+              label: players.length === 0 ? "Add players first" : "None",
+            },
+            ...[...players]
+              .sort((a, b) => a.jersey_number - b.jersey_number)
+              .map((p) => ({
+                value: p.id,
+                label: `${p.jersey_number}. ${p.name}${p.is_starting ? "" : " (sub)"}`,
+              })),
+          ]}
+        />
+      </div>
 
       <div className="flex flex-col gap-2">
         <label className="text-xs text-white/60">Club logo</label>

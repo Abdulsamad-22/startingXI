@@ -10,6 +10,7 @@ import { CircleMarker } from "./markers/CircleMarker";
 import { PitchMarkings } from "./PitchMarkings";
 import { PitchTexture } from "./PitchTexture";
 import { formatPlayerName } from "@/lib/utils/formatPlayerName";
+import { CaptainBadge } from "./CaptainBadge";
 
 function DroppableSlot({
   slot,
@@ -38,6 +39,8 @@ function DroppableSlot({
     gkJerseyColor,
     gkNumberColor,
   } = useLineupStore();
+  const captainId = useLineupStore((s) => s.captainId);
+  const isCaptain = !!player && player.id === captainId;
 
   return (
     <div
@@ -58,36 +61,39 @@ function DroppableSlot({
           transition: transform ? "none" : "transform 500ms ease-out",
         }}
       >
-        {markerStyle === "shield" && (
-          <ShieldMarker
-            color={primaryColor}
-            number={player?.jersey_number}
-            photoUrl={player?.photo_url ?? player?.photo_preview}
-            size={markerSize}
-          />
-        )}
-        {markerStyle === "jersey" && (
-          <JerseyMarker
-            number={player?.jersey_number}
-            photoUrl={player?.photo_url ?? player?.photo_preview}
-            isGoalkeeper={player?.position_group === "GK"}
-            jerseyColor={jerseyColor}
-            sleeveColor={jerseySleeveColor}
-            collarColor={jerseyCollarColor}
-            numberColor={jerseyNumberColor}
-            gkJerseyColor={gkJerseyColor}
-            gkNumberColor={gkNumberColor}
-            size={markerSize}
-          />
-        )}
-        {markerStyle === "circle" && (
-          <CircleMarker
-            color={primaryColor}
-            number={player?.jersey_number}
-            photoUrl={player?.photo_url ?? player?.photo_preview}
-            size={markerSize}
-          />
-        )}
+        <div className="relative">
+          {markerStyle === "shield" && (
+            <ShieldMarker
+              color={primaryColor}
+              number={player?.jersey_number}
+              photoUrl={player?.photo_url ?? player?.photo_preview}
+              size={markerSize}
+            />
+          )}
+          {markerStyle === "jersey" && (
+            <JerseyMarker
+              number={player?.jersey_number}
+              photoUrl={player?.photo_url ?? player?.photo_preview}
+              isGoalkeeper={player?.position_group === "GK"}
+              jerseyColor={jerseyColor}
+              sleeveColor={jerseySleeveColor}
+              collarColor={jerseyCollarColor}
+              numberColor={jerseyNumberColor}
+              gkJerseyColor={gkJerseyColor}
+              gkNumberColor={gkNumberColor}
+              size={markerSize}
+            />
+          )}
+          {markerStyle === "circle" && (
+            <CircleMarker
+              color={primaryColor}
+              number={player?.jersey_number}
+              photoUrl={player?.photo_url ?? player?.photo_preview}
+              size={markerSize}
+            />
+          )}
+          {isCaptain && <CaptainBadge size={markerSize} />}
+        </div>
         {player && (
           <span className="font-body text-[0.875rem] font-medium text-white/80 max-w-[70px] spacing-medium truncate">
             {formatPlayerName(player.name)}

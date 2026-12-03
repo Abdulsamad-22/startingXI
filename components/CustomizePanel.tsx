@@ -5,6 +5,7 @@ import { DEFAULT_CUSTOMIZATION } from "@/lib/types";
 import { PitchStyleSelect } from "./PitchStyleSelect";
 import { MarkerStyleSelect } from "./MarkerStyleSelect";
 import { Select } from "./ui/Select";
+import { PitchDirectionSelect } from "./PitchDirectionSelect";
 
 function ColorRow({
   label,
@@ -65,6 +66,13 @@ export function CustomizePanel() {
             Pitch Shape
           </p>
           <PitchStyleSelect />
+        </div>
+
+        <div>
+          <p className="text-xs text-[#3CEFA1] font-semibold uppercase tracking-wide mb-2">
+            Pitch Direction
+          </p>
+          <PitchDirectionSelect />
         </div>
       </div>
 

@@ -13,7 +13,8 @@ import { PitchTexture } from "./PitchTexture";
 import { PaymentGate } from "./PaymentGate";
 import { hasUnusedAccess, verifyPayment } from "@/app/payments/action";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { capitalizeName } from "@/lib/utils/formatPlayerName";
+import { capitalizeName, formatPlayerName } from "@/lib/utils/formatPlayerName";
+import { sortForReveal } from "@/lib/utils/revealOrder";
 
 function SizeFrameIcon({ id }: { id: "story" | "square" | "landscape" }) {
   const dims = {
@@ -101,13 +102,10 @@ export function AnimatedRevealModal({
     { id: "landscape" as const, label: "Landscape", ratio: "16:9" },
   ];
 
-  const starters = players
-    .filter((p) => p.is_starting && p.slot_index !== null)
-    .sort(
-      (a, b) =>
-        POSITION_GROUPS.indexOf(a.position_group as any) -
-        POSITION_GROUPS.indexOf(b.position_group as any),
-    );
+  const starters = sortForReveal(
+    players.filter((p) => p.is_starting && p.slot_index !== null),
+    slots,
+  );
 
   function createRenderPayload(): RevealRenderPayload {
     return {
@@ -414,7 +412,7 @@ export function AnimatedRevealModal({
                     />
                   )}
                   <span className="text-[9px] text-white/80 max-w-[60px] truncate">
-                    {p.name}
+                    {formatPlayerName(p.name)}
                   </span>
                 </div>
               );
@@ -452,12 +450,12 @@ export function AnimatedRevealModal({
             </p>
           )}
 
-          <PaymentGate
+          {/* <PaymentGate
             feature="video_export"
             open={gateOpen}
             onOpenChange={setGateOpen}
             returnAction="video-render"
-          />
+          /> */}
 
           {videoUrl && (
             <button

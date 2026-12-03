@@ -41,6 +41,7 @@ export type LineupState = {
   pitchBgColor: string;
   pitchStripeColor: string;
   pitchLineColor: string;
+  pitchFlipped: boolean;
   jerseyColor: string;
   jerseySleeveColor: string;
   jerseyCollarColor: string;
@@ -83,6 +84,7 @@ export type LineupState = {
         | "pitchBgColor"
         | "pitchStripeColor"
         | "pitchLineColor"
+        | "pitchFlipped"
         | "jerseyColor"
         | "jerseySleeveColor"
         | "jerseyCollarColor"
@@ -142,6 +144,7 @@ export const useLineupStore = create<LineupState>((set, get) => ({
   pitchBgColor: "#0E2F21",
   pitchStripeColor: "#123A28",
   pitchLineColor: "rgba(255,255,255,0.25)",
+  pitchFlipped: false,
   jerseyColor: "#3CEFA1",
   jerseySleeveColor: "#FFFFFF",
   jerseyCollarColor: "#7A1F1F",

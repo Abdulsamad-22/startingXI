@@ -54,4 +54,5 @@ export const DEFAULT_CUSTOMIZATION = {
   jerseyNumberColor: "#0E2F21",
   gkJerseyColor: "#D9A521",
   gkNumberColor: "#0E2F21",
+  pitchFlipped: false,
 };

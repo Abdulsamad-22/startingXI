@@ -11,6 +11,7 @@ import { PitchMarkings } from "./PitchMarkings";
 import { PitchTexture } from "./PitchTexture";
 import { formatPlayerName } from "@/lib/utils/formatPlayerName";
 import { CaptainBadge } from "./CaptainBadge";
+import { useDisplaySlots } from "@/lib/hooks/useDisplaySlots";
 
 function DroppableSlot({
   slot,
@@ -111,12 +112,14 @@ export function Pitch({
   primaryColor: string;
   secondaryColor: string;
 }) {
-  const { slots, markerStyle, players } = useLineupStore();
+  const { markerStyle, players } = useLineupStore();
   const [activeSlot, setActiveSlot] = useState<number | null>(null);
   const [markerSize, setMarkerSize] = useState(40);
   const pitchStyle = useLineupStore((s) => s.pitchStyle);
   const { pitchPattern, pitchBgColor, pitchStripeColor, pitchLineColor } =
     useLineupStore();
+
+  const slots = useDisplaySlots();
 
   useEffect(() => {
     function updateSize() {

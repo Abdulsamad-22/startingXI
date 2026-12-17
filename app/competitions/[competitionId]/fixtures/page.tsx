@@ -6,6 +6,7 @@ import { ReshuffleButton } from "@/components/ReshuffleButton";
 import Link from "next/link";
 import { MatchdayCompletionPrompt } from "@/components/MatchdayCompletionPrompt";
 import { FixtureScheduleForm } from "@/components/FixtureScheduleForm";
+import { FixtureExportButton } from "@/components/FixtureExportButton";
 
 export default async function FixturesPage({
   params,
@@ -17,7 +18,7 @@ export default async function FixturesPage({
 
   const { data: competition } = await supabase
     .from("competitions")
-    .select("type, timezone")
+    .select("name, type, timezone")
     .eq("id", competitionId)
     .single();
 
@@ -53,7 +54,23 @@ export default async function FixturesPage({
         href={`/competitions/${competitionId}`}
         label="Back to Competition"
       />
-      <h1 className="text-2xl font-bold mb-6">Fixtures</h1>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">Fixtures</h1>
+
+        {fixtures && fixtures.length > 0 && (
+          <FixtureExportButton
+            competitionName={competition?.name ?? "StartinXI"}
+            timezone={competition?.timezone ?? "Africa/Lagos"}
+            fixtures={fixtures.map((fixture) => ({
+              id: fixture.id,
+              round: fixture.round,
+              kickoff_at: fixture.kickoff_at,
+              home: fixture.home ? { name: fixture.home.name } : null,
+              away: fixture.away ? { name: fixture.away.name } : null,
+            }))}
+          />
+        )}
+      </div>
       <MatchdayCompletionPrompt competitionId={competitionId} />
 
       {teamsWithNoSquad.length > 0 && (!fixtures || fixtures.length === 0) && (

@@ -9,6 +9,12 @@ import {
   type FixtureExportScope,
 } from "@/lib/fixtures/fixtureExport";
 import { ClassicFixturePoster } from "@/components/fixture-templates/ClassicFixturePoster";
+import { ExportSizePicker } from "@/components/ExportSizePicker";
+import {
+  DEFAULT_IMAGE_EXPORT_SIZE,
+  type ImageExportSize,
+} from "@/lib/export/imagePresets";
+import { downloadSocialImage } from "@/lib/export/downloadImage";
 import { Select } from "./ui/Select";
 
 type Props = {
@@ -41,6 +47,9 @@ export function FixtureExportButton({
   const [date, setDate] = useState(dates[0]?.value ?? "");
   const [pageIndex, setPageIndex] = useState(0);
   const [downloading, setDownloading] = useState(false);
+  const [exportSize, setExportSize] = useState<ImageExportSize>(
+    DEFAULT_IMAGE_EXPORT_SIZE,
+  );
   const posterRef = useRef<HTMLDivElement>(null);
 
   const scope: FixtureExportScope =
@@ -86,10 +95,12 @@ export function FixtureExportButton({
       const descriptor =
         scope.type === "matchday" ? `matchday-${scope.round}` : scope.date;
 
-      const link = document.createElement("a");
-      link.href = dataUrl;
-      link.download = `${safeName}-${descriptor}-fixtures-page-${page.pageNumber}.png`;
-      link.click();
+      await downloadSocialImage({
+        node: posterRef.current,
+        size: exportSize,
+        filename: `${safeName}-${descriptor}-fixtures-page-${page.pageNumber}`,
+        backgroundColor: "#09056d",
+      });
     } finally {
       setDownloading(false);
     }
@@ -195,6 +206,12 @@ export function FixtureExportButton({
                   </p>
                 ) : (
                   <>
+                    <ExportSizePicker
+                      value={exportSize}
+                      onChange={setExportSize}
+                      allowedSizes={["instagram_post", "story", "square"]}
+                    />
+
                     <button
                       type="button"
                       onClick={handleDownload}

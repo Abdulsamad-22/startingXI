@@ -16,6 +16,12 @@ import { consumeAccess, hasUnusedAccess } from "@/app/payments/action";
 import { SuperTeamTemplate } from "./templates/SuperTeamTemplate";
 import { SoldXITemplate } from "./templates/SoldXITemplate";
 import { WorldCupTemplate } from "./templates/WorldCupTemplate";
+import { ExportSizePicker } from "./ExportSizePicker";
+import {
+  DEFAULT_IMAGE_EXPORT_SIZE,
+  type ImageExportSize,
+} from "@/lib/export/imagePresets";
+import { downloadSocialImage } from "@/lib/export/downloadImage";
 
 const TEMPLATES = {
   classic: ClassicTemplate,
@@ -44,6 +50,9 @@ export function ExportCard({ children }: { children: React.ReactNode }) {
   const templateId = useLineupStore((s) => s.templateId);
   const [revealOpen, setRevealOpen] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
+  const [exportSize, setExportSize] = useState<ImageExportSize>(
+    DEFAULT_IMAGE_EXPORT_SIZE,
+  );
 
   const Template = TEMPLATES[templateId];
   const feature = TEMPLATE_FEATURE[templateId];
@@ -53,32 +62,33 @@ export function ExportCard({ children }: { children: React.ReactNode }) {
     await saveDraft(state);
 
     if (!cardRef.current) return;
+
     await waitForImagesToLoad(cardRef.current);
-    if (document.fonts?.ready) await document.fonts.ready;
+
+    if (document.fonts?.ready) {
+      await document.fonts.ready;
+    }
 
     cardRef.current.classList.add("export-freeze");
+
     await new Promise((resolve) => requestAnimationFrame(resolve));
-    await new Promise((resolve) => requestAnimationFrame(resolve)); // extra settle frame
+    await new Promise((resolve) => requestAnimationFrame(resolve));
 
-    const rect = cardRef.current.getBoundingClientRect();
+    const safeTeamName = (state.teamName || "lineup")
+      .trim()
+      .replace(/\s+/g, "-")
+      .toLowerCase();
 
-    const dataUrl = await toPng(cardRef.current, {
-      cacheBust: true,
-      pixelRatio: 2,
-      width: rect.width,
-      height: rect.height,
-      style: {
-        width: `${rect.width}px`,
-        height: `${rect.height}px`,
-      },
-    });
-
-    cardRef.current.classList.remove("export-freeze");
-
-    const link = document.createElement("a");
-    link.download = `${(state.teamName || "lineup").replace(/\s+/g, "-").toLowerCase()}-lineup.png`;
-    link.href = dataUrl;
-    link.click();
+    try {
+      await downloadSocialImage({
+        node: cardRef.current,
+        size: exportSize,
+        filename: `${safeTeamName}-lineup`,
+        backgroundColor: "#0E2F21",
+      });
+    } finally {
+      cardRef.current.classList.remove("export-freeze");
+    }
   }
 
   async function handlePublish() {
@@ -131,6 +141,12 @@ export function ExportCard({ children }: { children: React.ReactNode }) {
       <div ref={cardRef}>
         <Template>{children}</Template>
       </div>
+
+      <ExportSizePicker
+        value={exportSize}
+        onChange={setExportSize}
+        allowedSizes={["instagram_post", "story", "square", "landscape"]}
+      />
 
       <button
         onClick={handlePublish}
